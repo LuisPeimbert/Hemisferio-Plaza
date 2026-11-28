@@ -3,20 +3,134 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hemisferio Plaza · Consultorios médicos y locales comerciales</title>
-    <meta name="description" content="Consultorios médicos, oficinas y locales comerciales desde 20 m² en Culiacán, Sinaloa." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f1efe9" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <title>Hemisferio Plaza · Locales y Consultorios en Culiacán</title>
+    <meta
+      name="description"
+      content="Invierte en Tres Ríos, Culiacán: locales desde 40 m², consultorios médicos y oficinas desde 20 m² con escritura, régimen en condominio y administración de rentas."
+    />
     <link rel="canonical" href="https://hemisferioplaza.com/" />
-    <meta property="og:title" content="Hemisferio Plaza · Consultorios médicos y locales comerciales" />
-    <meta property="og:description" content="Consultorios médicos, oficinas y locales comerciales desde 20 m² en Culiacán, Sinaloa." />
+
+    <!-- Favicons para navegador, Google Search e iOS -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Precarga prioritaria del render principal (LCP) -->
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/opt/hero-hemisferio.webp"
+      type="image/webp"
+      fetchpriority="high"
+    />
+
+    <!-- OpenGraph (WhatsApp, Facebook, LinkedIn) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_MX" />
     <meta property="og:site_name" content="Hemisferio Plaza" />
     <meta property="og:url" content="https://hemisferioplaza.com/" />
-    <meta property="og:image" content="https://hemisferioplaza.com/assets/aistudio/Mayo_B_2026_5_7fef19f1.png" />
+    <meta property="og:title" content="Hemisferio Plaza · Locales y Consultorios en Culiacán" />
+    <meta
+      property="og:description"
+      content="Invierte en Tres Ríos, Culiacán: locales desde 40 m², consultorios médicos y oficinas desde 20 m² con escritura, régimen en condominio y administración de rentas."
+    />
+    <meta property="og:image" content="https://hemisferioplaza.com/og-hemisferio-plaza.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
     <meta property="og:image:alt" content="Fachada arquitectónica de Hemisferio Plaza en Culiacán" />
+
+    <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://hemisferioplaza.com/assets/aistudio/Mayo_B_2026_5_7fef19f1.png" />
+    <meta name="twitter:title" content="Hemisferio Plaza · Locales y Consultorios en Culiacán" />
+    <meta
+      name="twitter:description"
+      content="Invierte en Tres Ríos, Culiacán: locales desde 40 m², consultorios médicos y oficinas desde 20 m² con escritura, régimen en condominio y administración de rentas."
+    />
+    <meta name="twitter:image" content="https://hemisferioplaza.com/og-hemisferio-plaza.jpg" />
+    <meta name="twitter:image:alt" content="Fachada arquitectónica de Hemisferio Plaza en Culiacán" />
+
+    <!-- Datos estructurados Schema.org (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://hemisferioplaza.com/#developer",
+            "name": "G+3 Arquitectura Inteligente",
+            "url": "https://gmas3.com.mx/",
+            "slogan": "Creamos comunidades.",
+            "description": "Firma desarrolladora con 26 años de experiencia creando residenciales, plazas comerciales, edificios vacacionales y centros de negocios en Sinaloa.",
+            "sameAs": [
+              "https://www.instagram.com/g3arquitecturainteligente/",
+              "https://www.facebook.com/Gmas3Arq",
+              "https://www.tiktok.com/@gmas3arquitectura?lang=es"
+            ]
+          },
+          {
+            "@type": "Place",
+            "@id": "https://hemisferioplaza.com/#place",
+            "name": "Hemisferio Plaza",
+            "description": "Inversión inmobiliaria comercial y médica en Desarrollo Urbano Tres Ríos, Culiacán: 21 locales comerciales y 22 consultorios médicos y oficinas con régimen en condominio, escrituración y administración de rentas, a un minuto del Hospital Ángeles y media cuadra de la USE.",
+            "url": "https://hemisferioplaza.com/",
+            "telephone": "+526673335363",
+            "hasMap": "https://maps.app.goo.gl/5LiQW8gSW3VCmBG1A",
+            "image": "https://hemisferioplaza.com/og-hemisferio-plaza.jpg",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Blvrd Alfonso G. Calderón Poniente 3045, Desarrollo Urbano Tres Ríos",
+              "postalCode": "80020",
+              "addressLocality": "Culiacán Rosales",
+              "addressRegion": "Sinaloa",
+              "addressCountry": "MX"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "¿Qué opciones de inversión ofrece Hemisferio Plaza en Culiacán?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Hemisferio Plaza ofrece 21 locales comerciales desde 40 m² con opciones de doble altura y 22 consultorios médicos y oficinas con acabados desde 20 m², con régimen en condominio, escritura y servicio de administración de rentas."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Dónde se ubica exactamente Hemisferio Plaza?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "En Blvrd Alfonso G. Calderón Poniente 3045, Desarrollo Urbano Tres Ríos, 80020 Culiacán Rosales, Sinaloa; a un minuto del Hospital Ángeles y a media cuadra de la USE."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Quién respalda el desarrollo y qué experiencia tiene?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Es desarrollado por G+3 Arquitectura Inteligente, firma con 26 años de experiencia desarrollando residenciales, plazas comerciales, edificios vacacionales y centros de negocios."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Cuenta con escrituración, régimen en condominio y administración de rentas?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sí, cada unidad cuenta con régimen en condominio, escrituración y acompañamiento en administración de rentas, además de esquemas de pago flexibles durante el avance de obra."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

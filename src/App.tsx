@@ -16,17 +16,17 @@ import {
   X,
 } from 'lucide-react';
 
-const HERO_IMAGE_SRC = '/assets/aistudio/Mayo_B_2026_5_7fef19f1.png';
+const HERO_IMAGE_SRC = '/assets/opt/hero-hemisferio.webp';
 const LOGO_IMAGE_SRC = '/assets/aistudio/Hemisferio_Plaza_7497f4d1.png';
-const UBICACION_IMAGE_SRC = '/assets/aistudio/Paisaje_urbano_dorado_entre_montan_as_19816b7f.png';
-const CONSULTORIO_LAYOUT_SRC = '/assets/aistudio/Plano_de_cli_nica_y_espacios_interiores_e89eca94.png';
+const UBICACION_IMAGE_SRC = '/assets/opt/ubicacion-aerea.webp';
+const CONSULTORIO_LAYOUT_SRC = '/assets/opt/consultorio-20m2.webp';
 const G3_LOGO_SRC = '/assets/aistudio/g3-5_22d99fd1.png';
 
 const PROJECT_IMAGES = {
-  general: '/assets/aistudio/general_012a56aa.png',
-  locales: '/assets/aistudio/locales_85447a70.png',
-  consultorios: '/assets/aistudio/consultorios_2f24d79d.png',
-  oficinas: '/assets/aistudio/oficinas_22532210.png',
+  general: '/assets/opt/proyecto-general.webp',
+  locales: '/assets/opt/proyecto-locales.webp',
+  consultorios: '/assets/opt/proyecto-consultorios.webp',
+  oficinas: '/assets/opt/proyecto-oficinas.webp',
 } as const;
 
 type SpaceOptionKey = 'general' | 'locales' | 'consultorios' | 'oficinas';
@@ -106,7 +106,7 @@ const SPACE_OPTIONS: readonly SpaceDetail[] = [
     metrics: [
       { label: 'Superficie', value: 'Desde 40 m² con opciones de doble altura' },
       { label: 'Accesibilidad', value: 'Drive thru y amplio estacionamiento para clientes' },
-      { label: 'Respaldo', value: 'Acompañamiento para renta y planes flexibles' },
+      { label: 'Respaldo', value: 'Régimen en condominio, escritura y administración de rentas' },
     ],
     whatsappMessage:
       'Hola, me interesa recibir información sobre los Locales Comerciales en Hemisferio Plaza.',
@@ -134,7 +134,7 @@ const SPACE_OPTIONS: readonly SpaceDetail[] = [
     metrics: [
       { label: 'Superficie', value: 'Unidades desde 20 m² con acabados' },
       { label: 'Infraestructura', value: 'Elevador, lobby privado y vistas abiertas' },
-      { label: 'Esquema', value: 'Planes de pago a la medida durante avance de obra' },
+      { label: 'Certeza', value: 'Régimen en condominio, escritura y administración de rentas' },
     ],
     whatsappMessage:
       'Hola, me interesa recibir información sobre las Oficinas en Hemisferio Plaza.',
@@ -208,6 +208,33 @@ export default function App() {
   const [contactError, setContactError] = useState('');
 
   const avanceScrollRef = useRef<HTMLDivElement>(null);
+  const projectPreloadedRef = useRef(false);
+
+  const preloadSecondaryProjectImages = () => {
+    if (projectPreloadedRef.current) return;
+    projectPreloadedRef.current = true;
+    (['locales', 'consultorios', 'oficinas'] as const).forEach((key) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = PROJECT_IMAGES[key];
+    });
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (idleWin.requestIdleCallback) {
+      const idleId = idleWin.requestIdleCallback(preloadSecondaryProjectImages, { timeout: 1800 });
+      return () => idleWin.cancelIdleCallback?.(idleId);
+    }
+
+    const timer = window.setTimeout(preloadSecondaryProjectImages, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleScrollAvance = (direction: 'left' | 'right') => {
     const container = avanceScrollRef.current;
@@ -386,6 +413,7 @@ export default function App() {
                   <img
                     src={LOGO_IMAGE_SRC}
                     alt="Hemisferio Plaza"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setLogoImageFailed(true)}
                     className="h-6 w-auto object-contain"
@@ -415,6 +443,8 @@ export default function App() {
                   <img
                     src={HERO_IMAGE_SRC}
                     alt="Fachada arquitectónica y tótem central de Hemisferio Plaza en Culiacán"
+                    fetchPriority="high"
+                    decoding="sync"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImageFailed(true)}
                     className="block h-full w-full object-cover object-center select-none pointer-events-none"
@@ -470,6 +500,7 @@ export default function App() {
                       <img
                         src={LOGO_IMAGE_SRC}
                         alt="Hemisferio Plaza"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => setLogoImageFailed(true)}
                         className="h-7 lg:h-8 w-auto object-contain"
@@ -582,31 +613,19 @@ export default function App() {
           <section
             id="proyecto"
             aria-label="Opciones de inversión del proyecto"
+            onMouseEnter={preloadSecondaryProjectImages}
             className="w-full overflow-hidden bg-[#faf9f6] md:rounded-[20px] md:shadow-[0_14px_42px_rgba(24,24,27,0.08)]"
           >
             <div className="relative w-full overflow-hidden bg-stone-900 aspect-[16/10] md:aspect-[2177/780]">
               {!projectFailed ? (
                 <div className="relative h-full w-full md:h-auto md:aspect-[2177/853]">
-                  {/* Preload & keep decoded textures in GPU memory */}
-                  {(Object.keys(PROJECT_IMAGES) as SpaceOptionKey[]).map((key) => (
-                    <img
-                      key={`preload-${key}`}
-                      src={PROJECT_IMAGES[key]}
-                      alt=""
-                      aria-hidden="true"
-                      referrerPolicy="no-referrer"
-                      onError={() => {
-                        if (key === 'general') setProjectFailed(true);
-                      }}
-                      className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[8%_50%] md:object-top opacity-0"
-                    />
-                  ))}
-
                   {/* Previous active image solid underneath */}
                   <img
                     src={PROJECT_IMAGES[prevSpace]}
                     alt=""
                     aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover object-[8%_50%] md:object-top select-none"
                   />
@@ -616,7 +635,12 @@ export default function App() {
                     key={selectedSpace}
                     src={PROJECT_IMAGES[selectedSpace]}
                     alt={PROJECT_IMAGE_ALT[selectedSpace]}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
+                    onError={() => {
+                      if (selectedSpace === 'general') setProjectFailed(true);
+                    }}
                     className="project-layer-enter pointer-events-none absolute inset-0 z-20 h-full w-full object-cover object-[8%_50%] md:object-top select-none"
                   />
 
@@ -813,6 +837,8 @@ export default function App() {
                               <img
                                 src={CONSULTORIO_LAYOUT_SRC}
                                 alt="Plano arquitectónico e interiores ejemplo de un consultorio médico completo y funcional de 20 metros cuadrados con recepción, consulta, área de exploración y baño privado"
+                                loading="lazy"
+                                decoding="async"
                                 referrerPolicy="no-referrer"
                                 onError={() => setConsultorioLayoutFailed(true)}
                                 className="mx-auto block w-full max-w-5xl h-auto object-contain select-none"
@@ -863,6 +889,8 @@ export default function App() {
               <img
                 src={UBICACION_IMAGE_SRC}
                 alt="Vista aérea del entorno urbano y vialidad de Hemisferio Plaza en Culiacán"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setUbicacionImageFailed(true)}
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right md:object-[100%_55%] select-none"
@@ -880,13 +908,13 @@ export default function App() {
             <div className="relative z-10 flex min-h-[290px] flex-col justify-center px-5 py-9 md:h-[380px] lg:h-[420px] md:px-10 md:py-10">
               <div className="max-w-lg">
                 <p className="text-[11px] md:text-xs font-medium uppercase tracking-[0.14em] text-[#F5B971]">
-                  Ubicación · Culiacán, Sinaloa
+                  Ubicación · Desarrollo Urbano Tres Ríos, Culiacán
                 </p>
                 <h2 className="font-display mt-2 text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
                   A un minuto del Hospital Ángeles y media cuadra de la USE.
                 </h2>
                 <p className="mt-2.5 text-[13px] md:text-base font-normal leading-relaxed text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">
-                  En el corredor con mayor concentración de servicios médicos y profesionales de la ciudad, con acceso ágil y conectividad inmediata.
+                  Blvrd Alfonso G. Calderón Poniente 3045, en el corredor con mayor concentración de servicios médicos y profesionales de la ciudad.
                 </p>
 
                 <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -958,6 +986,7 @@ export default function App() {
                       src={item.image}
                       alt={item.alt}
                       loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className={`h-full w-full object-cover ${item.objectClass} transition-transform duration-500 ease-out group-hover:scale-[1.03] select-none`}
                     />
@@ -981,6 +1010,9 @@ export default function App() {
                   </h2>
                   <p className="mt-2 text-[13px] md:text-base font-normal leading-relaxed text-zinc-600">
                     Déjanos tus datos y un asesor te contactará por WhatsApp o llamada con disponibilidad actualizada.
+                  </p>
+                  <p className="mt-2 text-xs font-medium text-zinc-500">
+                    Inversión con certeza legal: régimen en condominio, escrituración y administración de rentas.
                   </p>
                 </div>
 
@@ -1145,6 +1177,8 @@ export default function App() {
                       <img
                         src={G3_LOGO_SRC}
                         alt="G+3 Arquitectura Inteligente"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => setG3LogoFailed(true)}
                         className="h-10 md:h-14 w-auto object-contain"
@@ -1160,7 +1194,7 @@ export default function App() {
                     Creamos comunidades.
                   </p>
                   <p className="mt-2 max-w-md text-[13px] md:text-sm font-normal leading-relaxed text-white/80">
-                    Desarrollos diseñados con visión arquitectónica, certeza patrimonial y enfoque urbano en Sinaloa.
+                    26 años desarrollando residenciales, plazas comerciales, edificios vacacionales y centros de negocios con certeza patrimonial en Sinaloa.
                   </p>
                 </div>
 
@@ -1168,7 +1202,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-5 md:gap-10 rounded-2xl bg-white/[0.08] px-5 py-4 md:px-6 md:py-5 backdrop-blur-md">
                     <div>
                       <p className="font-display text-2xl md:text-4xl font-bold tracking-tight tabular-nums text-[#F5B971] leading-none">
-                        25+
+                        26
                       </p>
                       <p className="mt-1 text-[11px] md:text-xs font-medium uppercase tracking-[0.12em] text-white/85">
                         Años de experiencia
@@ -1260,7 +1294,7 @@ export default function App() {
 
               <div className="mt-7 md:mt-10 flex flex-col gap-2 border-t border-white/20 pt-5 md:pt-6 text-[11px] md:text-xs text-white/80 md:flex-row md:items-center md:justify-between">
                 <p>
-                  © {new Date().getFullYear()} G+3 Arquitectura Inteligente · Hemisferio Plaza, Culiacán, Sinaloa. Todos los derechos reservados.
+                  © {new Date().getFullYear()} G+3 Arquitectura Inteligente · Hemisferio Plaza · Blvrd Alfonso G. Calderón Poniente 3045, Desarrollo Urbano Tres Ríos, 80020 Culiacán Rosales, Sin.
                 </p>
                 <p className="text-white/70">
                   Las imágenes y renders son ilustrativos y pueden presentar variaciones durante el proceso constructivo.
