@@ -1,0 +1,6 @@
+{
+  "name": "Hemisferio Plaza",
+  "description": "Consultorios médicos y locales comerciales en Culiacán.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
