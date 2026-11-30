@@ -86,7 +86,7 @@ const NAV_LINKS = [
 const HERO_HIGHLIGHTS = [
   { value: '21', label: 'Locales comerciales' },
   { value: '22', label: 'Consultorios y oficinas' },
-  { value: '20 m²', label: 'Invierte desde' },
+  { value: '$1.48 MDP', label: 'Invierte desde*' },
 ] as const;
 
 interface SpaceDetail {
@@ -642,9 +642,9 @@ export default function App() {
 
                       <a
                         href="#contacto"
-                        className="font-display inline-flex min-h-[42px] lg:min-h-[44px] items-center justify-center rounded-full border border-white/75 bg-black/25 px-5 lg:px-6 py-2 text-xs lg:text-sm font-bold tracking-tight tabular-nums text-white backdrop-blur-md whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5B971]"
+                        className="font-display inline-flex min-h-[42px] lg:min-h-[44px] items-center justify-center rounded-full border border-white/75 bg-black/25 px-5 lg:px-6 py-2 text-xs lg:text-sm font-bold tracking-tight text-white backdrop-blur-md whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5B971]"
                       >
-                        Desde $1,480,000
+                        Plan de pagos a la medida
                       </a>
                     </div>
                   </div>
