@@ -16,19 +16,19 @@ import {
   X,
 } from 'lucide-react';
 
-const HERO_VIDEO_SRC = '/assets/opt/hero-hemisferio.mp4';
-const HERO_POSTER_SRC = '/assets/opt/hero-poster.webp';
-const HERO_ENDFRAME_SRC = '/assets/opt/hero-endframe.webp';
+const HERO_VIDEO_SRC = '/assets/opt/hero-hemisferio.mp4?v=2';
+const HERO_POSTER_SRC = '/assets/opt/hero-poster.webp?v=2';
+const HERO_ENDFRAME_SRC = '/assets/opt/hero-endframe.webp?v=2';
 const LOGO_IMAGE_SRC = '/assets/aistudio/Hemisferio_Plaza_7497f4d1.png';
 const UBICACION_IMAGE_SRC = '/assets/opt/ubicacion-aerea.webp';
 const CONSULTORIO_LAYOUT_SRC = '/assets/opt/consultorio-20m2.webp';
 const G3_LOGO_SRC = '/assets/aistudio/g3-5_22d99fd1.png';
 
 const PROJECT_IMAGES = {
-  general: '/assets/opt/proyecto-general.webp',
-  locales: '/assets/opt/proyecto-locales.webp',
-  consultorios: '/assets/opt/proyecto-consultorios.webp',
-  oficinas: '/assets/opt/proyecto-oficinas.webp',
+  general: '/assets/opt/proyecto-general.webp?v=2',
+  locales: '/assets/opt/proyecto-locales.webp?v=2',
+  consultorios: '/assets/opt/proyecto-consultorios.webp?v=2',
+  oficinas: '/assets/opt/proyecto-oficinas.webp?v=2',
 } as const;
 
 type SpaceOptionKey = 'general' | 'locales' | 'consultorios' | 'oficinas';
@@ -518,35 +518,31 @@ export default function App() {
 
             {/* Render wrapper: video plays once on load/refresh and freezes cleanly on final frame */}
             <div className="relative w-full overflow-hidden bg-stone-200 md:aspect-[2730/1380]">
-              <div className="relative w-full aspect-[2730/1340] md:aspect-[2730/1536]">
-                {!heroImageFailed ? (
-                  <>
-                    <img
-                      src={heroVideoUnavailable ? HERO_ENDFRAME_SRC : HERO_POSTER_SRC}
-                      alt="Fachada arquitectónica y tótem central de Hemisferio Plaza en Culiacán"
-                      fetchPriority="high"
-                      decoding="sync"
-                      referrerPolicy="no-referrer"
-                      onError={() => setHeroImageFailed(true)}
-                      className="block h-full w-full object-cover object-top md:object-center select-none pointer-events-none"
-                    />
-                    {!heroVideoUnavailable && (
-                      <video
-                        ref={heroVideoRef}
-                        src={HERO_VIDEO_SRC}
-                        poster={HERO_POSTER_SRC}
-                        autoPlay
-                        muted
-                        playsInline
-                        preload="auto"
-                        aria-label="Vista animada inicial de Hemisferio Plaza"
-                        onError={() => setHeroVideoUnavailable(true)}
-                        className="absolute inset-0 z-[1] block h-full w-full object-cover object-top md:object-center select-none pointer-events-none"
-                      />
-                    )}
-                  </>
-                ) : (
-                  <div className="h-full w-full bg-gradient-to-b from-stone-200 via-stone-300 to-stone-400" />
+              <div className="relative w-full aspect-[2730/1340] md:aspect-[2730/1536] bg-gradient-to-b from-stone-200 via-stone-300 to-stone-400">
+                {!heroImageFailed && (
+                  <img
+                    src={heroVideoUnavailable ? HERO_ENDFRAME_SRC : HERO_POSTER_SRC}
+                    alt="Fachada arquitectónica y tótem central de Hemisferio Plaza en Culiacán"
+                    fetchPriority="high"
+                    decoding="sync"
+                    referrerPolicy="no-referrer"
+                    onError={() => setHeroImageFailed(true)}
+                    className="block h-full w-full object-cover object-top md:object-center select-none pointer-events-none"
+                  />
+                )}
+                {!heroVideoUnavailable && (
+                  <video
+                    ref={heroVideoRef}
+                    src={HERO_VIDEO_SRC}
+                    poster={HERO_POSTER_SRC}
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="auto"
+                    aria-label="Vista animada inicial de Hemisferio Plaza"
+                    onError={() => setHeroVideoUnavailable(true)}
+                    className="absolute inset-0 z-[1] block h-full w-full object-cover object-top md:object-center select-none pointer-events-none"
+                  />
                 )}
 
                 {/* Animated golden-hour sun glint & subtle global breeze on the right */}
