@@ -16,7 +16,9 @@ import {
   X,
 } from 'lucide-react';
 
-const HERO_IMAGE_SRC = '/assets/opt/hero-hemisferio.webp';
+const HERO_VIDEO_SRC = '/assets/opt/hero-hemisferio.mp4';
+const HERO_POSTER_SRC = '/assets/opt/hero-poster.webp';
+const HERO_ENDFRAME_SRC = '/assets/opt/hero-endframe.webp';
 const LOGO_IMAGE_SRC = '/assets/aistudio/Hemisferio_Plaza_7497f4d1.png';
 const UBICACION_IMAGE_SRC = '/assets/opt/ubicacion-aerea.webp';
 const CONSULTORIO_LAYOUT_SRC = '/assets/opt/consultorio-20m2.webp';
@@ -143,6 +145,18 @@ const SPACE_OPTIONS: readonly SpaceDetail[] = [
 
 const AVANCE_GALLERY = [
   {
+    image: '/assets/aistudio/2_283401ae.webp',
+    alt: 'Vista exterior de la estructura metálica de Hemisferio Plaza entre palmeras y vialidad',
+    ratioClass: 'aspect-[4/3]',
+    objectClass: 'object-center',
+  },
+  {
+    image: '/assets/aistudio/20260704_101139_1__ff85b057.webp',
+    alt: 'Perspectiva estructural ascendente de los niveles superiores entre arbolado',
+    ratioClass: 'aspect-[3/4]',
+    objectClass: 'object-center',
+  },
+  {
     image: '/assets/aistudio/WhatsApp_Image_2026-05-20_at_11.17.35_AM_e9454083.webp',
     alt: 'Vista exterior completa de los cuatro niveles estructurales y bombeo de concreto en Hemisferio Plaza',
     ratioClass: 'aspect-[4/3]',
@@ -161,6 +175,12 @@ const AVANCE_GALLERY = [
     objectClass: 'object-center',
   },
   {
+    image: '/assets/aistudio/5_a6903c70.webp',
+    alt: 'Muros divisorios de block, columnas armadas y cubierta metálica interior en proceso',
+    ratioClass: 'aspect-[4/3]',
+    objectClass: 'object-center',
+  },
+  {
     image: '/assets/aistudio/20260612_113359_b99d8737.webp',
     alt: 'Equipo de obra trabajando en armado y colado de entrepiso superior',
     ratioClass: 'aspect-[3/4]',
@@ -172,16 +192,11 @@ const AVANCE_GALLERY = [
     ratioClass: 'aspect-[4/3]',
     objectClass: 'object-center',
   },
-  {
-    image: '/assets/aistudio/20260704_101139_1__ff85b057.webp',
-    alt: 'Perspectiva estructural ascendente de los niveles superiores entre arbolado',
-    ratioClass: 'aspect-[3/4]',
-    objectClass: 'object-center',
-  },
 ] as const;
 
 export default function App() {
   const [heroImageFailed, setHeroImageFailed] = useState(false);
+  const [heroVideoUnavailable, setHeroVideoUnavailable] = useState(false);
   const [logoImageFailed, setLogoImageFailed] = useState(false);
   const [ubicacionImageFailed, setUbicacionImageFailed] = useState(false);
   const [consultorioLayoutFailed, setConsultorioLayoutFailed] = useState(false);
@@ -199,11 +214,33 @@ export default function App() {
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactInterest, setContactInterest] = useState('Locales comerciales');
+  const [contactWebsite, setContactWebsite] = useState('');
+  const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [contactEmailDelivered, setContactEmailDelivered] = useState(false);
   const [contactError, setContactError] = useState('');
 
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
   const avanceScrollRef = useRef<HTMLDivElement>(null);
   const projectPreloadedRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setHeroVideoUnavailable(true);
+      return;
+    }
+
+    const videoEl = heroVideoRef.current;
+    if (!videoEl) return;
+
+    const playPromise = videoEl.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        setHeroVideoUnavailable(true);
+      });
+    }
+  }, []);
 
   const preloadSecondaryProjectImages = () => {
     if (projectPreloadedRef.current) return;
@@ -280,8 +317,10 @@ export default function App() {
     setSelectedSpace(nextKey);
   };
 
-  const handleContactSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleContactSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (contactSubmitting) return;
+
     const trimmedName = contactName.trim();
     const digitsOnly = contactPhone.replace(/\D/g, '');
 
@@ -295,7 +334,37 @@ export default function App() {
     }
 
     setContactError('');
-    setContactSubmitted(true);
+    setContactSubmitting(true);
+
+    let delivered = false;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+
+    try {
+      const response = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          name: trimmedName,
+          phone: contactPhone.trim(),
+          interest: contactInterest,
+          website: contactWebsite,
+        }),
+      });
+
+      if (response.ok) {
+        const result = (await response.json()) as { ok?: boolean; sent?: boolean };
+        delivered = Boolean(result.ok && result.sent);
+      }
+    } catch {
+      delivered = false;
+    } finally {
+      window.clearTimeout(timeoutId);
+      setContactSubmitting(false);
+      setContactEmailDelivered(delivered);
+      setContactSubmitted(true);
+    }
   };
 
   return (
@@ -443,25 +512,41 @@ export default function App() {
               </button>
             </header>
 
-            {/* Render wrapper: slightly cropped bottom on mobile, desktop locked */}
+            {/* Render wrapper: video plays once on load/refresh and freezes cleanly on final frame */}
             <div className="relative w-full overflow-hidden bg-stone-200 md:aspect-[2730/1380]">
               <div className="relative w-full aspect-[2730/1340] md:aspect-[2730/1536]">
                 {!heroImageFailed ? (
-                  <img
-                    src={HERO_IMAGE_SRC}
-                    alt="Fachada arquitectónica y tótem central de Hemisferio Plaza en Culiacán"
-                    fetchPriority="high"
-                    decoding="sync"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImageFailed(true)}
-                    className="block h-full w-full object-cover object-top md:object-center select-none pointer-events-none"
-                  />
+                  <>
+                    <img
+                      src={heroVideoUnavailable ? HERO_ENDFRAME_SRC : HERO_POSTER_SRC}
+                      alt="Fachada arquitectónica y tótem central de Hemisferio Plaza en Culiacán"
+                      fetchPriority="high"
+                      decoding="sync"
+                      referrerPolicy="no-referrer"
+                      onError={() => setHeroImageFailed(true)}
+                      className="block h-full w-full object-cover object-top md:object-center select-none pointer-events-none"
+                    />
+                    {!heroVideoUnavailable && (
+                      <video
+                        ref={heroVideoRef}
+                        src={HERO_VIDEO_SRC}
+                        poster={HERO_POSTER_SRC}
+                        autoPlay
+                        muted
+                        playsInline
+                        preload="auto"
+                        aria-label="Vista animada inicial de Hemisferio Plaza"
+                        onError={() => setHeroVideoUnavailable(true)}
+                        className="absolute inset-0 z-[1] block h-full w-full object-cover object-top md:object-center select-none pointer-events-none"
+                      />
+                    )}
+                  </>
                 ) : (
                   <div className="h-full w-full bg-gradient-to-b from-stone-200 via-stone-300 to-stone-400" />
                 )}
 
                 {/* Animated golden-hour sun glint & subtle global breeze on the right */}
-                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                <div className="pointer-events-none absolute inset-0 z-[2] overflow-hidden" aria-hidden="true">
                   <div className="hero-right-breeze absolute inset-y-0 right-0 w-[34%] bg-[radial-gradient(ellipse_75%_65%_at_92%_54%,rgba(255,226,164,0.34)_0%,rgba(245,185,113,0.14)_45%,transparent_80%)]" />
                   <div className="hero-sun-glint absolute left-[97.5%] top-[55.5%] h-32 w-32 md:h-68 md:w-68 rounded-full bg-[radial-gradient(circle,#ffffff_0%,rgba(255,236,178,0.85)_18%,rgba(245,185,113,0.42)_42%,rgba(245,185,113,0)_74%)]" />
                   <div className="hero-sun-rays absolute left-[97.5%] top-[55.5%] h-44 w-44 md:h-[24rem] md:w-[24rem] bg-[conic-gradient(from_185deg,transparent_0deg,rgba(255,250,224,0.82)_10deg,transparent_24deg,transparent_82deg,rgba(255,236,184,0.65)_92deg,transparent_106deg,transparent_215deg,rgba(255,246,214,0.75)_226deg,transparent_244deg)] blur-[1px] [mask-image:radial-gradient(circle,black_0%,transparent_72%)]" />
@@ -470,7 +555,7 @@ export default function App() {
 
                 {/* Soft warm breeze scrim on mobile matching desktop lightness */}
                 <div
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3a2d20]/34 via-[#3a2d20]/10 to-transparent md:hidden"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-16 bg-gradient-to-t from-[#3a2d20]/34 via-[#3a2d20]/10 to-transparent md:hidden"
                   aria-hidden="true"
                 />
 
@@ -484,20 +569,20 @@ export default function App() {
 
               {/* Desktop warm light-breeze atmospheric veils (replaces dark black gradients) */}
               <div
-                className="pointer-events-none absolute inset-0 hidden md:block bg-gradient-to-b from-[#faf6ed]/38 via-transparent to-[#3d2f22]/32"
+                className="pointer-events-none absolute inset-0 z-[3] hidden md:block bg-gradient-to-b from-[#faf6ed]/38 via-transparent to-[#3d2f22]/32"
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute inset-0 hidden md:block bg-[radial-gradient(ellipse_62%_50%_at_76%_34%,rgba(255,244,220,0.20)_0%,rgba(245,185,113,0.08)_50%,transparent_80%)]"
+                className="pointer-events-none absolute inset-0 z-[3] hidden md:block bg-[radial-gradient(ellipse_62%_50%_at_76%_34%,rgba(255,244,220,0.20)_0%,rgba(245,185,113,0.08)_50%,transparent_80%)]"
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute inset-0 hidden md:block bg-[radial-gradient(ellipse_52%_44%_at_18%_88%,rgba(58,45,32,0.34)_0%,rgba(58,45,32,0.10)_62%,transparent_100%)]"
+                className="pointer-events-none absolute inset-0 z-[3] hidden md:block bg-[radial-gradient(ellipse_52%_44%_at_18%_88%,rgba(58,45,32,0.34)_0%,rgba(58,45,32,0.10)_62%,transparent_100%)]"
                 aria-hidden="true"
               />
 
               {/* Desktop/Tablet overlay */}
-              <div className="hidden md:flex md:absolute md:inset-0 flex-col justify-between px-8 lg:px-10 py-6 lg:py-8">
+              <div className="hidden md:flex md:absolute md:inset-0 z-10 flex-col justify-between px-8 lg:px-10 py-6 lg:py-8">
                 <header className="hero-enter flex items-center justify-between gap-8">
                   <a
                     href="#inicio"
@@ -697,6 +782,13 @@ export default function App() {
                       />
                     ))}
                   </svg>
+
+                  {/* Sutil destello dorado de baja intensidad entre el árbol izquierdo y el edificio */}
+                  <div className="pointer-events-none absolute inset-0 z-[25] hidden md:block overflow-hidden" aria-hidden="true">
+                    <div className="hero-right-breeze absolute inset-y-0 left-0 w-[18%] bg-[radial-gradient(ellipse_70%_55%_at_4.4%_55.5%,rgba(255,226,164,0.14)_0%,rgba(245,185,113,0.05)_48%,transparent_80%)]" />
+                    <div className="hero-sun-glint absolute left-[4.4%] top-[55.5%] h-24 w-24 lg:h-32 lg:w-32 rounded-full bg-[radial-gradient(circle,rgba(255,244,210,0.42)_0%,rgba(255,228,168,0.20)_28%,rgba(245,185,113,0.06)_55%,rgba(245,185,113,0)_76%)]" />
+                    <div className="hero-sun-rays absolute left-[4.4%] top-[55.5%] h-28 w-28 lg:h-40 lg:w-40 opacity-45 bg-[conic-gradient(from_15deg,transparent_0deg,rgba(255,248,220,0.34)_12deg,transparent_28deg,transparent_95deg,rgba(255,236,184,0.24)_108deg,transparent_122deg,transparent_245deg,rgba(255,244,205,0.28)_258deg,transparent_276deg)] blur-[1.5px] [mask-image:radial-gradient(circle,black_0%,transparent_68%)]" />
+                  </div>
                 </div>
               ) : (
                 <div className="h-full w-full bg-gradient-to-br from-stone-300 to-stone-500" />
@@ -746,13 +838,13 @@ export default function App() {
                 })}
               </div>
 
-              {/* Refined thin-glass architectural panel (Desktop/Tablet LOCKED) */}
+              {/* Refined thin-glass architectural panel with lighter transparency on desktop */}
               <aside
                 aria-label="Opciones de inversión"
-                className="hidden md:flex absolute inset-y-0 right-0 z-40 w-[35%] lg:w-[34%] flex-col justify-between border-l border-white/15 bg-zinc-950/16 px-6 lg:px-8 py-6 lg:py-7 text-white backdrop-blur-[4px] shadow-[-3px_0_14px_rgba(0,0,0,0.12)]"
+                className="hidden md:flex absolute inset-y-0 right-0 z-40 w-[35%] lg:w-[34%] flex-col justify-between border-l border-white/12 bg-zinc-950/8 px-6 lg:px-8 py-6 lg:py-7 text-white backdrop-blur-[2.5px] shadow-[-3px_0_14px_rgba(0,0,0,0.08)]"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">
                     OPCIONES DE INVERSIÓN
                   </p>
 
@@ -760,7 +852,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleSelectSpace('general')}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/90 underline-offset-4 hover:text-[#F5B971] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5B971] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/95 underline-offset-4 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:text-[#F5B971] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5B971] cursor-pointer"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       <span>Vista general</span>
@@ -785,14 +877,14 @@ export default function App() {
                         onClick={() => handleSelectSpace(option.key)}
                         className={`group relative flex flex-1 w-full items-center overflow-hidden rounded-xl border px-5 lg:px-6 text-left transition-all duration-250 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B971] cursor-pointer ${
                           isActive
-                            ? 'border-[#F5B971]/80 bg-zinc-950/48 shadow-[0_6px_18px_rgba(0,0,0,0.22)]'
+                            ? 'border-[#F5B971]/80 bg-zinc-950/36 shadow-[0_6px_18px_rgba(0,0,0,0.18)]'
                             : isRenderHighlighted
-                            ? 'border-white/75 bg-zinc-950/38 shadow-[0_4px_14px_rgba(0,0,0,0.16)]'
-                            : 'border-white/15 bg-zinc-950/24 hover:border-white/40 hover:bg-zinc-950/36'
+                            ? 'border-white/70 bg-zinc-950/28 shadow-[0_4px_14px_rgba(0,0,0,0.14)]'
+                            : 'border-white/15 bg-zinc-950/15 hover:border-white/40 hover:bg-zinc-950/26'
                         }`}
                       >
                         <span
-                          className={`font-display text-[22px] lg:text-[26px] font-bold leading-[1.08] tracking-[-0.02em] transition-colors duration-200 drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] ${
+                          className={`font-display text-[22px] lg:text-[26px] font-bold leading-[1.08] tracking-[-0.02em] transition-colors duration-200 drop-shadow-[0_1px_8px_rgba(0,0,0,0.7)] ${
                             isActive
                               ? 'text-[#F5B971]'
                               : isRenderHighlighted
@@ -1072,10 +1164,14 @@ export default function App() {
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
                       <div>
                         <p className="font-display text-base font-semibold text-zinc-900">
-                          Datos listos, {contactName}
+                          {contactEmailDelivered
+                            ? `¡Solicitud recibida, ${contactName}!`
+                            : `Datos listos, ${contactName}`}
                         </p>
                         <p className="mt-1 text-sm text-zinc-600">
-                          Envía tu solicitud directa por WhatsApp para recibir disponibilidad de {contactInterest.toLowerCase()} al {contactPhone}.
+                          {contactEmailDelivered
+                            ? `Ya recibimos tu solicitud de ${contactInterest.toLowerCase()} al ${contactPhone}. Un asesor te contactará pronto, o si lo prefieres abre WhatsApp ahora:`
+                            : `Envía tu solicitud directa por WhatsApp para recibir disponibilidad de ${contactInterest.toLowerCase()} al ${contactPhone}.`}
                         </p>
                       </div>
                     </div>
@@ -1089,7 +1185,7 @@ export default function App() {
                         rel="noopener noreferrer"
                         className="group inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#25D366] px-5 py-2 text-xs md:text-sm font-semibold text-white whitespace-nowrap shadow-xs transition-colors duration-200 hover:bg-[#1ebe5b]"
                       >
-                        <span>Enviar por WhatsApp</span>
+                        <span>{contactEmailDelivered ? 'Abrir WhatsApp' : 'Enviar por WhatsApp'}</span>
                         <ArrowRight
                           className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                           aria-hidden="true"
@@ -1100,6 +1196,7 @@ export default function App() {
                         type="button"
                         onClick={() => {
                           setContactSubmitted(false);
+                          setContactEmailDelivered(false);
                           setContactName('');
                           setContactPhone('');
                         }}
@@ -1115,6 +1212,18 @@ export default function App() {
                     noValidate
                     className="flex flex-1 max-w-3xl flex-col gap-3"
                   >
+                    {/* Campo oculto anti-spam */}
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      value={contactWebsite}
+                      onChange={(e) => setContactWebsite(e.target.value)}
+                      className="hidden"
+                    />
+
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
                       <div>
                         <label htmlFor="contact-name" className="sr-only">
@@ -1141,7 +1250,7 @@ export default function App() {
                           required
                           value={contactPhone}
                           onChange={(e) => setContactPhone(e.target.value)}
-                          placeholder="WhatsApp (10 dígitos)"
+                          placeholder="Teléfono o WhatsApp (10 dígitos)"
                           className="w-full min-h-[44px] md:min-h-[46px] rounded-xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                         />
                       </div>
@@ -1191,9 +1300,10 @@ export default function App() {
                       </p>
                       <button
                         type="submit"
-                        className="group inline-flex min-h-[42px] md:min-h-[44px] items-center gap-2 rounded-full bg-zinc-900 px-6 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 cursor-pointer"
+                        disabled={contactSubmitting}
+                        className="group inline-flex min-h-[42px] md:min-h-[44px] items-center gap-2 rounded-full bg-zinc-900 px-6 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-zinc-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 cursor-pointer"
                       >
-                        <span>Enviar datos</span>
+                        <span>{contactSubmitting ? 'Enviando...' : 'Enviar datos'}</span>
                         <ArrowRight
                           className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                           aria-hidden="true"
