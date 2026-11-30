@@ -234,11 +234,15 @@ export default function App() {
     const videoEl = heroVideoRef.current;
     if (!videoEl) return;
 
-    const playPromise = videoEl.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        setHeroVideoUnavailable(true);
-      });
+    try {
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          setHeroVideoUnavailable(true);
+        });
+      }
+    } catch {
+      setHeroVideoUnavailable(true);
     }
   }, []);
 
