@@ -12,6 +12,7 @@ import {
   ChevronRight,
   MapPin,
   Menu,
+  Phone,
   RotateCcw,
   X,
 } from 'lucide-react';
@@ -39,6 +40,17 @@ const PROJECT_IMAGE_ALT: Record<SpaceOptionKey, string> = {
   locales: 'Iluminación enfocada en locales comerciales de Hemisferio Plaza',
   consultorios: 'Iluminación enfocada en consultorios médicos de Hemisferio Plaza',
   oficinas: 'Iluminación enfocada en oficinas de Hemisferio Plaza',
+};
+
+const DETAIL_BANNERS: Partial<Record<SelectableSpaceKey, { src: string; alt: string }>> = {
+  locales: {
+    src: '/assets/opt/banner-locales.webp',
+    alt: 'Fachada ambientada de locales comerciales con cafetería, lavandería, cocina, panadería y pilates',
+  },
+  consultorios: {
+    src: '/assets/opt/banner-consultorios.webp?v=2',
+    alt: 'Fachada ambientada de consultorios y servicios médicos con psicología, laboratorio clínico, rehabilitación, fisioterapia y spa médico',
+  },
 };
 
 // Pixel-aligned architectural floor polygons inside viewBox="0 0 2177 853"
@@ -87,6 +99,34 @@ const HERO_HIGHLIGHTS = [
   { value: '21', label: 'Locales comerciales' },
   { value: '22', label: 'Consultorios y oficinas' },
   { value: '$1.48 MDP', label: 'Invierte desde*' },
+] as const;
+
+const SPACE_TO_INTEREST: Record<SelectableSpaceKey, string> = {
+  locales: 'Locales comerciales',
+  consultorios: 'Consultorios',
+  oficinas: 'Oficinas',
+};
+
+const G3_DEVELOPMENTS = [
+  'Adore Plaza',
+  'Mia Plaza Park',
+  'Manzara Loft Resort',
+  'Privanzas',
+  'Santara',
+  'Hemisferio Tres Ríos',
+  'Privanzas Natura',
+  'Maison Square',
+  'Privanzas Center',
+  'Country Courts',
+  'Hemisferio Country',
+  'Puerta de Hierro',
+  'La Ribera',
+  'Adore Malecón',
+  'BAAWE',
+  'Andanza Mazatlán',
+  'Condominios Privanzas',
+  'Rincón Alamedas',
+  'Condominios Puerta de Hierro',
 ] as const;
 
 interface SpaceDetail {
@@ -254,7 +294,9 @@ export default function App() {
       PROJECT_IMAGES.consultorios,
       PROJECT_IMAGES.oficinas,
       CONSULTORIO_LAYOUT_SRC,
-    ];
+      DETAIL_BANNERS.locales?.src,
+      DETAIL_BANNERS.consultorios?.src,
+    ].filter((url): url is string => Boolean(url));
     urls.forEach((src) => {
       const img = new Image();
       img.decoding = 'async';
@@ -308,6 +350,7 @@ export default function App() {
   const activeDetail =
     SPACE_OPTIONS.find((item) => item.key === (isDetailOpen ? selectedSpace : lastActiveSpace)) ??
     SPACE_OPTIONS[0];
+  const activeBanner = DETAIL_BANNERS[activeDetail.key];
 
   // On/off switch: clicking the active product returns cleanly to 'general'
   const handleSelectSpace = (key: SpaceOptionKey) => {
@@ -914,7 +957,11 @@ export default function App() {
             >
               <div className="overflow-hidden">
                 <div className="border-t border-zinc-200 bg-white">
-                  <div className="flex flex-col justify-between px-5 py-6 md:min-h-[250px] md:px-10 md:py-8">
+                  <div
+                    className={`flex flex-col justify-between px-5 py-6 md:px-10 md:py-8 ${
+                      activeBanner ? '' : 'md:min-h-[250px]'
+                    }`}
+                  >
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                       <div className="max-w-3xl">
                         <h2 className="font-display text-lg sm:text-xl md:text-[26px] font-bold tracking-[-0.02em] text-zinc-900 leading-tight">
@@ -925,19 +972,20 @@ export default function App() {
                         </p>
                       </div>
 
-                      {/* Desktop CTA inline */}
-                      <a
-                        href={getWhatsAppUrl(activeDetail.whatsappMessage)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hidden md:inline-flex group min-h-[44px] items-center gap-2.5 self-start lg:self-center rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
-                      >
-                        <span>Solicitar información</span>
-                        <ArrowRight
-                          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </a>
+                      {/* Desktop CTA inline when no footer banner is shown (Oficinas) */}
+                      {!activeBanner && (
+                        <a
+                          href="#contacto"
+                          onClick={() => setContactInterest(SPACE_TO_INTEREST[activeDetail.key])}
+                          className="hidden md:inline-flex group min-h-[44px] items-center gap-2.5 self-start lg:self-center rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
+                        >
+                          <span>Solicitar información</span>
+                          <ArrowRight
+                            className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      )}
                     </div>
 
                     <div className="mt-4 grid grid-cols-1 gap-3 border-t border-zinc-200 pt-4 md:mt-6 md:grid-cols-3 md:gap-8 md:pt-5">
@@ -953,20 +1001,20 @@ export default function App() {
                       ))}
                     </div>
 
-                    {/* Architectural 20 m² Consultorio Showcase (preloaded & eager-decoded for instant display) */}
+                    {/* Architectural 20 m² Consultorio Showcase (full-bleed on mobile for readability, framed card on desktop) */}
                     {activeDetail.key === 'consultorios' && (
-                      <div className="mt-5 md:mt-6 rounded-2xl border border-zinc-200 bg-[#faf9f6] p-4 sm:p-5 md:p-6">
+                      <div className="mt-5 md:mt-6 md:rounded-2xl md:border md:border-zinc-200 md:bg-[#faf9f6] md:p-6">
                         <div className="max-w-3xl">
                           <h3 className="font-display text-base sm:text-lg md:text-xl font-bold tracking-[-0.02em] text-zinc-900 leading-snug">
                             Ejemplo de un consultorio completo y funcional en una superficie de 20 m²
                           </h3>
                           <p className="mt-1.5 text-[12.5px] md:text-sm font-normal leading-relaxed text-zinc-600">
-                            Una distribución bien modulada aprovecha cada metro sin pasillos muertos, integrando recepción, consulta, exploración clínica y baño privado en un formato cómodo y de menor inversión inicial.
+                            Una distribución bien modulada aprovecha cada metro, integrando recepción, consulta, exploración clínica y baño privado en un formato cómodo y de menor inversión inicial.
                           </p>
                         </div>
 
                         {!consultorioLayoutFailed && (
-                          <div className="mt-4 overflow-hidden rounded-xl border border-zinc-200/85 bg-white p-2 sm:p-3 md:p-4">
+                          <div className="mt-3 -mx-5 sm:mx-0 md:mt-4 overflow-hidden md:rounded-xl md:border md:border-zinc-200/85 bg-white px-1 py-1.5 sm:p-3 md:p-4">
                             <div className="mx-auto w-full max-w-5xl aspect-[1400/677]">
                               <img
                                 src={CONSULTORIO_LAYOUT_SRC}
@@ -985,22 +1033,60 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* Mobile CTA placed AFTER characteristics (without duplicate Vista general button) */}
-                    <div className="mt-5 flex items-center md:hidden">
-                      <a
-                        href={getWhatsAppUrl(activeDetail.whatsappMessage)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group inline-flex min-h-[42px] items-center gap-2 rounded-full bg-zinc-900 px-5 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
-                      >
-                        <span>Solicitar información</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </a>
-                    </div>
+                    {/* Mobile CTA placed AFTER characteristics when no footer banner is shown */}
+                    {!activeBanner && (
+                      <div className="mt-5 flex items-center md:hidden">
+                        <a
+                          href="#contacto"
+                          onClick={() => setContactInterest(SPACE_TO_INTEREST[activeDetail.key])}
+                          className="group inline-flex min-h-[42px] items-center gap-2 rounded-full bg-zinc-900 px-5 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900"
+                        >
+                          <span>Solicitar información</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </div>
+                    )}
                   </div>
+
+                  {/* Low-height ambient storefront footer banner with centered borderless liquid-glass CTA */}
+                  {activeBanner && (
+                    <div className="relative w-full h-[74px] sm:h-[88px] md:h-[124px] lg:h-[138px] overflow-hidden border-t border-zinc-200/80 bg-stone-900">
+                      <img
+                        src={activeBanner.src}
+                        alt={activeBanner.alt}
+                        width={2000}
+                        height={540}
+                        loading="eager"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="block h-full w-full object-cover object-[50%_22%] blur-[1px] md:blur-[2px] scale-[1.015] md:scale-[1.025] select-none pointer-events-none"
+                      />
+                      <div
+                        className="pointer-events-none absolute inset-0 bg-white/10"
+                        aria-hidden="true"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center px-4">
+                        <a
+                          href="#contacto"
+                          onClick={() => setContactInterest(SPACE_TO_INTEREST[activeDetail.key])}
+                          className="group inline-flex min-h-[36px] md:min-h-[50px] lg:min-h-[56px] items-center justify-center gap-2 md:gap-2.5 rounded-xl md:rounded-2xl bg-zinc-950/24 px-4 md:px-8 lg:px-10 py-1.5 md:py-3 font-display text-[11px] min-[390px]:text-xs md:text-[15px] lg:text-[17px] font-bold tracking-[-0.01em] tabular-nums text-white/95 backdrop-blur-[5px] shadow-[0_6px_18px_rgba(0,0,0,0.22)] whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-zinc-950/38 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5B971]"
+                        >
+                          <span>
+                            {activeDetail.key === 'consultorios'
+                              ? 'Desde $1,480,000'
+                              : 'Solicitar información'}
+                          </span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 md:h-[18px] md:w-[18px] lg:h-5 lg:w-5 transition-transform duration-200 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -1146,15 +1232,12 @@ export default function App() {
           >
             <div className="px-5 py-9 md:px-10 md:py-14">
               <div className="flex flex-col gap-6 md:gap-8 lg:flex-row lg:items-center lg:justify-between">
-                <div className="max-w-md">
-                  <h2 className="font-display text-2xl md:text-3xl font-bold tracking-[-0.02em] text-zinc-900 leading-tight">
+                <div className="mx-auto max-w-lg text-center md:mx-0 md:text-left">
+                  <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-[-0.025em] text-zinc-900 leading-[1.08]">
                     Agenda una visita o solicita tu plan a la medida
                   </h2>
-                  <p className="mt-2 text-[13px] md:text-base font-normal leading-relaxed text-zinc-600">
+                  <p className="mt-2.5 text-sm md:text-base font-normal leading-relaxed text-zinc-600">
                     Déjanos tus datos y un asesor te contactará por WhatsApp o llamada con disponibilidad actualizada.
-                  </p>
-                  <p className="mt-2 text-xs font-medium text-zinc-500">
-                    Inversión con certeza legal: régimen en condominio, escrituración y administración de rentas.
                   </p>
                 </div>
 
@@ -1210,7 +1293,7 @@ export default function App() {
                   <form
                     onSubmit={handleContactSubmit}
                     noValidate
-                    className="flex flex-1 max-w-3xl flex-col gap-3"
+                    className="flex flex-1 max-w-3xl flex-col gap-3.5"
                   >
                     {/* Campo oculto anti-spam */}
                     <input
@@ -1236,7 +1319,7 @@ export default function App() {
                           value={contactName}
                           onChange={(e) => setContactName(e.target.value)}
                           placeholder="Tu nombre"
-                          className="w-full min-h-[44px] md:min-h-[46px] rounded-xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                          className="w-full min-h-[46px] md:min-h-[48px] rounded-xl border border-zinc-300 bg-white px-4 text-sm md:text-[15px] text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                         />
                       </div>
 
@@ -1251,7 +1334,7 @@ export default function App() {
                           value={contactPhone}
                           onChange={(e) => setContactPhone(e.target.value)}
                           placeholder="Teléfono o WhatsApp (10 dígitos)"
-                          className="w-full min-h-[44px] md:min-h-[46px] rounded-xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                          className="w-full min-h-[46px] md:min-h-[48px] rounded-xl border border-zinc-300 bg-white px-4 text-sm md:text-[15px] text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                         />
                       </div>
 
@@ -1263,7 +1346,7 @@ export default function App() {
                           id="contact-interest"
                           value={contactInterest}
                           onChange={(e) => setContactInterest(e.target.value)}
-                          className="w-full min-h-[44px] md:min-h-[46px] rounded-xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                          className="w-full min-h-[46px] md:min-h-[48px] rounded-xl border border-zinc-300 bg-white px-4 text-sm md:text-[15px] text-zinc-900 focus:border-zinc-900 focus:outline-none"
                         >
                           <option value="Locales comerciales">Locales comerciales</option>
                           <option value="Consultorios">Consultorios médicos</option>
@@ -1278,30 +1361,55 @@ export default function App() {
                       </p>
                     )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <p className="text-xs text-zinc-500">
-                        WhatsApp{' '}
+                    <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
                         <a
                           href={getWhatsAppUrl('Hola, me gustaría recibir información sobre Hemisferio Plaza.')}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-medium text-zinc-700 underline-offset-4 hover:text-zinc-900 hover:underline"
+                          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-zinc-300/90 bg-white px-3.5 py-2 text-zinc-900 shadow-2xs transition-colors duration-200 hover:border-zinc-900 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
                         >
-                          667 333 5363
-                        </a>{' '}
-                        · Llamadas{' '}
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            aria-hidden="true"
+                            className="h-4 w-4 shrink-0 text-zinc-700 transition-colors group-hover:text-zinc-950"
+                          >
+                            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.01c-.25.7-1.44 1.33-2 1.42-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5.01-4.36-5.16-4.56-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38.2 0 .4 0 .58.01.18.01.43-.07.68.52.25.6.85 2.08.93 2.23.08.15.13.33.02.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.42 1.5.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.68-.15.28.1 1.77.84 2.07.99.3.15.5.23.58.35.08.13.08.73-.17 1.43z" />
+                          </svg>
+                          <div className="flex flex-col leading-none">
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                              WhatsApp
+                            </span>
+                            <span className="font-display mt-0.5 text-sm font-bold tabular-nums text-zinc-900">
+                              667 333 5363
+                            </span>
+                          </div>
+                        </a>
+
                         <a
                           href={`tel:${CALL_PHONE_NUMBER}`}
-                          className="font-medium text-zinc-700 underline-offset-4 hover:text-zinc-900 hover:underline"
+                          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-zinc-300/90 bg-white px-3.5 py-2 text-zinc-900 shadow-2xs transition-colors duration-200 hover:border-zinc-900 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
                         >
-                          667 960 0600
-                        </a>{' '}
-                        · Culiacán, Sinaloa.
-                      </p>
+                          <Phone
+                            className="h-4 w-4 shrink-0 text-zinc-700 transition-colors group-hover:text-zinc-950"
+                            aria-hidden="true"
+                          />
+                          <div className="flex flex-col leading-none">
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                              Llamada
+                            </span>
+                            <span className="font-display mt-0.5 text-sm font-bold tabular-nums text-zinc-900">
+                              667 960 0600
+                            </span>
+                          </div>
+                        </a>
+                      </div>
+
                       <button
                         type="submit"
                         disabled={contactSubmitting}
-                        className="group inline-flex min-h-[42px] md:min-h-[44px] items-center gap-2 rounded-full bg-zinc-900 px-6 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-zinc-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 cursor-pointer"
+                        className="group inline-flex min-h-[46px] md:min-h-[48px] items-center justify-center gap-2 rounded-full bg-zinc-900 px-7 py-2.5 text-sm md:text-[15px] font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-zinc-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 cursor-pointer"
                       >
                         <span>{contactSubmitting ? 'Enviando...' : 'Enviar datos'}</span>
                         <ArrowRight
@@ -1323,9 +1431,9 @@ export default function App() {
               aria-hidden="true"
             />
 
-            <div className="relative z-10 px-5 py-8 md:px-10 md:py-11">
-              <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                <div className="max-w-lg">
+            <div className="relative z-10 px-5 py-8 md:px-10 md:py-12">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+                <div className="lg:col-span-6">
                   <a
                     href={G3_WEBSITE_URL}
                     target="_blank"
@@ -1350,15 +1458,96 @@ export default function App() {
                     )}
                   </a>
 
-                  <p className="font-display mt-3.5 text-xl sm:text-2xl md:text-[28px] font-bold tracking-[-0.02em] text-white leading-tight">
-                    Creamos comunidades.
-                  </p>
-                  <p className="mt-1.5 text-[12.5px] md:text-sm font-normal leading-relaxed text-white/75">
-                    26 años desarrollando residenciales, plazas comerciales, edificios vacacionales y centros de negocios.
+                  <h2 className="font-display mt-4 text-2xl sm:text-3xl md:text-[34px] font-bold tracking-[-0.025em] text-white leading-[1.08]">
+                    26 años creando comunidades
+                  </h2>
+                  <p className="mt-3 max-w-xl text-sm md:text-base font-normal leading-relaxed text-white/80">
+                    Diseño, comercialización y construcción de comunidades inteligentes, con un enfoque financiero en función del cuidado del patrimonio de nuestros clientes.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-4 md:border-t-0 md:pt-0 md:justify-end md:gap-5">
+                <div className="lg:col-span-6">
+                  <div className="grid grid-cols-2 sm:grid-cols-6 gap-px overflow-hidden rounded-xl border border-white/15 bg-white/15">
+                    <div className="col-span-2 sm:col-span-2 bg-[#3c454c]/95 px-4 py-4 md:px-5 md:py-5">
+                      <p className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.02em] tabular-nums leading-none text-white">
+                        30+
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium leading-snug text-white/75">
+                        Desarrollos
+                      </p>
+                    </div>
+
+                    <div className="col-span-1 sm:col-span-2 bg-[#3c454c]/95 px-4 py-4 md:px-5 md:py-5">
+                      <p className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.02em] tabular-nums leading-none text-white">
+                        600+
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium leading-snug text-white/75">
+                        Residencias personalizadas
+                      </p>
+                    </div>
+
+                    <div className="col-span-1 sm:col-span-2 bg-[#3c454c]/95 px-4 py-4 md:px-5 md:py-5">
+                      <p className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.02em] tabular-nums leading-none text-white">
+                        370+
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium leading-snug text-white/75">
+                        Locales comerciales
+                      </p>
+                    </div>
+
+                    <div className="col-span-1 sm:col-span-3 bg-[#3c454c]/95 px-4 py-4 md:px-5 md:py-5">
+                      <p className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.02em] tabular-nums leading-none text-white">
+                        95+
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium leading-snug text-white/75">
+                        Unidades de oficinas
+                      </p>
+                    </div>
+
+                    <div className="col-span-1 sm:col-span-3 bg-[#3c454c]/95 px-4 py-4 md:px-5 md:py-5">
+                      <p className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.02em] tabular-nums leading-none text-white">
+                        120+
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium leading-snug text-white/75">
+                        Condominios vacacionales
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-7 border-t border-white/15 pt-4">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
+                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F5B971]">
+                    Desarrollos
+                  </span>
+                  <div className="g3-marquee relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_5%,black_95%,transparent)]">
+                    <div className="g3-marquee-track items-center text-xs md:text-[13px] font-medium text-white/80">
+                      <div className="flex shrink-0 items-center">
+                        {G3_DEVELOPMENTS.map((project) => (
+                          <span key={project} className="inline-flex items-center whitespace-nowrap">
+                            <span>{project}</span>
+                            <span className="mx-3 text-white/35" aria-hidden="true">
+                              ·
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                      <div className="g3-marquee-clone flex shrink-0 items-center" aria-hidden="true">
+                        {G3_DEVELOPMENTS.map((project) => (
+                          <span key={`clone-${project}`} className="inline-flex items-center whitespace-nowrap">
+                            <span>{project}</span>
+                            <span className="mx-3 text-white/35">·</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-col gap-4 border-t border-white/15 pt-5 md:flex-row md:items-center md:justify-between">
+                <div className="flex flex-wrap items-center gap-4 md:gap-5">
                   <a
                     href={G3_WEBSITE_URL}
                     target="_blank"
@@ -1369,7 +1558,7 @@ export default function App() {
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
 
-                  <span className="hidden md:inline-block h-4 w-px bg-white/20" aria-hidden="true" />
+                  <span className="h-4 w-px bg-white/20" aria-hidden="true" />
 
                   <div className="flex items-center gap-2.5">
                     <a
@@ -1377,7 +1566,7 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Instagram de G+3 Arquitectura Inteligente"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/12 text-white transition-colors duration-200 hover:bg-white hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B971]"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/12 text-white transition-colors duration-200 hover:bg-white hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B971]"
                     >
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
                         <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
@@ -1391,7 +1580,7 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Facebook de G+3 Arquitectura Inteligente"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/12 text-white transition-colors duration-200 hover:bg-white hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B971]"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/12 text-white transition-colors duration-200 hover:bg-white hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B971]"
                     >
                       <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
                         <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.7v3h2.6v8h3.2z" />
@@ -1403,7 +1592,7 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="TikTok de G+3 Arquitectura Inteligente"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/12 text-white transition-colors duration-200 hover:bg-white hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B971]"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/12 text-white transition-colors duration-200 hover:bg-white hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B971]"
                     >
                       <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
                         <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z" />
@@ -1411,15 +1600,15 @@ export default function App() {
                     </a>
                   </div>
                 </div>
-              </div>
 
-              <div className="mt-6 flex flex-col gap-1.5 border-t border-white/15 pt-4 text-[11px] md:text-xs text-white/65 md:flex-row md:items-center md:justify-between">
-                <p>
-                  © {new Date().getFullYear()} G+3 Arquitectura Inteligente · Hemisferio Plaza
-                </p>
-                <p className="text-white/55">
-                  Las imágenes y renders son ilustrativos y pueden presentar variaciones durante el proceso constructivo.
-                </p>
+                <div className="flex flex-col gap-1 text-[11px] md:text-xs text-white/65 md:text-right">
+                  <p>
+                    © {new Date().getFullYear()} G+3 Arquitectura Inteligente · Hemisferio Plaza
+                  </p>
+                  <p className="text-white/55">
+                    Las imágenes y renders son ilustrativos y pueden presentar variaciones durante el proceso constructivo.
+                  </p>
+                </div>
               </div>
             </div>
           </footer>

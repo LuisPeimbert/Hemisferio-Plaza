@@ -152,6 +152,27 @@
   animation: whatsappRing5s 5s ease-out infinite;
 }
 
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.g3-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 46s linear infinite;
+  will-change: transform;
+}
+
+.g3-marquee:hover .g3-marquee-track,
+.g3-marquee:focus-within .g3-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-enter,
   .hero-enter-delay-1,
@@ -161,10 +182,20 @@
   .hero-right-breeze,
   .whatsapp-btn-5s,
   .whatsapp-ring-5s,
-  .project-layer-enter {
+  .project-layer-enter,
+  .g3-marquee-track {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+
+  .g3-marquee-track {
+    width: auto;
+    flex-wrap: wrap;
+  }
+
+  .g3-marquee-clone {
+    display: none;
   }
 
   .hero-sun-glint,
